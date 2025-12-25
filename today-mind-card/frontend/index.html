@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>오늘의 마음카드</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Feather background layer -->
+  <div class="feather-layer">
+    <div class="feather feather-1"></div>
+    <div class="feather feather-2"></div>
+    <div class="feather feather-3"></div>
+    <div class="feather feather-4"></div>
+    <div class="feather feather-5"></div>
+    <div class="feather feather-6"></div>
+    <div class="feather feather-7"></div>
+  </div>
+
+  <!-- Side navigation (desktop) -->
+  <nav class="side-nav" id="sideNav">
+    <button class="nav-item active" data-target="home">
+      <span class="nav-icon">📿</span>
+      <span class="nav-label">오늘의 마음카드</span>
+    </button>
+    <button class="nav-item" data-target="sling">
+      <span class="nav-icon">🎯</span>
+      <span class="nav-label">다윗 돌팔매</span>
+    </button>
+    <button class="nav-item" data-target="memory">
+      <span class="nav-icon">🎴</span>
+      <span class="nav-label">카드 짝맞추기</span>
+    </button>
+    <button class="nav-item" data-target="profile">
+      <span class="nav-icon">👤</span>
+      <span class="nav-label">내 프로필</span>
+    </button>
+    <button class="nav-item" data-target="shop">
+      <span class="nav-icon">🛒</span>
+      <span class="nav-label">달란트 교환소</span>
+    </button>
+    <div class="talent-meter-nav">
+      <span>총 달란트</span>
+      <strong id="talentBank">0</strong>
+    </div>
+    <div class="attendance-badge" id="attendanceBadge">
+      <span class="attendance-icon">📅</span>
+      <span class="attendance-text" id="attendanceText">출석체크</span>
+    </div>
+  </nav>
+
+  <!-- Bottom tab bar (mobile) -->
+  <nav class="bottom-nav" id="bottomNav">
+    <button class="nav-item active" data-target="home">
+      <span class="nav-icon">📿</span>
+      <span class="nav-label">카드</span>
+    </button>
+    <button class="nav-item" data-target="sling">
+      <span class="nav-icon">🎯</span>
+      <span class="nav-label">돌팔매</span>
+    </button>
+    <button class="nav-item" data-target="memory">
+      <span class="nav-icon">🎴</span>
+      <span class="nav-label">카드게임</span>
+    </button>
+    <button class="nav-item" data-target="profile">
+      <span class="nav-icon">👤</span>
+      <span class="nav-label">프로필</span>
+    </button>
+    <button class="nav-item" data-target="shop">
+      <span class="nav-icon">🛒</span>
+      <span class="nav-label">교환소</span>
+    </button>
+  </nav>
+
+  <main class="app">
+    <!-- Page: Home (오늘의 마음카드) -->
+    <section class="page active" data-page="home">
+    <!-- 상단 히어로 영역 -->
+    <header class="hero">
+      <div class="hero-badge">BETTER DAY</div>
+      <h1>오늘의 마음카드</h1>
+      <p class="hero-sub">
+        하루를 버텨낸 당신을 위해,<br />
+        지금 마음에 어울리는 한 장의 카드와 찬양을 건네줄게요.
+      </p>
+      <p class="hero-note">
+        이 서비스는 성경 구절을 기반으로 하지만,<br />
+        종교와 상관없이 ‘위로 카드’처럼 가볍게 읽어도 괜찮아요.
+      </p>
+      <div class="hero-stats">
+        <div class="delight-indicator" id="delightIndicator">
+          오늘의 위로지수 100%
+        </div>
+        <div class="daily-mission-card" id="dailyMissionCard">
+          <div class="mission-header">
+            <span class="mission-icon">🎯</span>
+            <span class="mission-title">오늘의 미션</span>
+          </div>
+          <p class="mission-text" id="dailyMissionText">카드를 받아보세요!</p>
+          <div class="mission-reward">보상: <strong>+50 달란트</strong></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 이름 + 상황 입력 -->
+    <section class="input-section">
+      <label class="label">
+        카드에 적힐 이름
+        <input
+          type="text"
+          id="nameInput"
+          class="text-input"
+          placeholder="예: 장동현 (비워두면 '당신'으로 표시)"
+        />
+      </label>
+
+      <label class="label">
+        지금 어떤 상황/기분인가요?
+        <textarea
+          id="moodInput"
+          class="textarea-input"
+          rows="3"
+          placeholder="예: 내일 발표가 있어서 너무 불안해요. 잠이 안 올 정도예요."
+        ></textarea>
+      </label>
+
+      <button id="requestBtn" class="primary-btn">
+        AI에게 카드 요청하기
+      </button>
+
+      <p id="statusText" class="status-text"></p>
+    </section>
+
+    <!-- 스토리 영역: AI가 먼저 들려주는 오늘의 이야기 -->
+    <section id="story-section" class="story-section hidden">
+      <div class="story-tag">오늘, 이런 이야기가 떠올랐어요</div>
+
+      <h3 id="story-title" class="story-title">예수님도 이런 마음을 아셨어요</h3>
+
+      <!-- 예수님/성경 인물 스토리 -->
+      <p id="story-block" class="story-text"></p>
+
+      <!-- 그 상황을 어떻게 이겨냈는지 -->
+      <p id="story-how" class="story-text"></p>
+
+      <!-- 지금 나에게 적용해 주는 한두 문장 -->
+      <p id="story-apply" class="story-text highlight"></p>
+
+      <button id="reveal-card-btn" class="primary-btn secondary">
+        당신을 위한 카드 눌러보기
+      </button>
+    </section>
+
+    <!-- 결과 카드 영역 (포토카드) -->
+    <section id="card-section" class="card-section">
+      <div class="card card-empty-state" id="card" aria-live="polite">
+        <!-- JS가 카드 데이터를 채우기 전, 기본 안내 문구 -->
+        <p class="card-empty">
+          지금 상황이나 기분을 한 줄로 적어 주면,<br />
+          오늘의 마음카드를 만들어 줄게요.
+        </p>
+      </div>
+    </section>
+
+    </section>
+
+    <!-- Page: 다윗 돌팔매 게임 -->
+    <section class="page hidden" data-page="sling">
+      <header class="page-header">
+        <h1>다윗의 돌팔매 챌린지</h1>
+        <p class="page-desc">각도와 힘을 조절해 골리앗을 맞춰보세요!</p>
+      </header>
+      
+
+      <article class="game-card">
+        <header>
+          <h3>다윗의 돌팔매 챌린지</h3>
+          <span class="game-tag">SIMPLE SLING</span>
+        </header>
+        
+        <div class="sling-game-container">
+          <div class="sling-game-scene" id="slingGameScene">
+            <div class="sling-stage">
+              <img 
+                id="davidGif" 
+                class="character-gif david-gif" 
+                src="game ani/david.gif.gif" 
+                alt="다윗"
+                onerror="this.onerror=null; this.style.display='none'; this.nextElementSibling?.setAttribute('data-david-missing','true');"
+                loading="lazy"
+              />
+              <img 
+                id="goliathGif" 
+                class="character-gif goliath-gif" 
+                src="game ani/goliath.gif.gif" 
+                alt="골리앗"
+                onerror="this.onerror=null; this.style.display='none'; this.previousElementSibling?.setAttribute('data-goliath-missing','true');"
+                loading="lazy"
+              />
+              <div class="stone-animation" id="stoneAnimation"></div>
+            </div>
+          </div>
+          
+          <div class="background-mode-selector">
+            <label>배경 모드:</label>
+            <div class="bg-mode-buttons">
+              <button class="bg-mode-btn active" data-mode="grassland">🌾 초원</button>
+              <button class="bg-mode-btn" data-mode="desert">🏜️ 사막</button>
+              <button class="bg-mode-btn" data-mode="dungeon">🏰 던전</button>
+            </div>
+          </div>
+          
+          <div class="sling-game-controls">
+            <label class="power-slider-label">
+              <span>힘 조절</span>
+              <input 
+                type="range" 
+                id="powerSlider" 
+                class="power-slider"
+                min="0" 
+                max="100" 
+                value="50"
+              />
+              <span class="power-value" id="powerValue">50</span>
+            </label>
+            <button id="throwStoneBtn" class="btn-primary">돌 던지기</button>
+          </div>
+        </div>
+        
+        <div class="game-status">
+          <p>남은 기회: <span id="slingAttempts">5</span>회</p>
+          <p>골리앗 HP: <span id="goliathHp">100</span>%</p>
+          <p id="slingMessage" class="game-message">힘을 조절하고 돌을 던져보세요!</p>
+        </div>
+      </article>
+
+    </section>
+
+    <!-- Page: 기억의 카드 짝맞추기 -->
+    <section class="page hidden" data-page="memory">
+      <header class="page-header">
+        <h1>기억의 카드 짝맞추기</h1>
+        <p class="page-desc">제한 시간 안에 모든 카드를 맞추세요!</p>
+      </header>
+
+
+      <article class="game-card" id="memoryCardGame">
+        <header>
+          <h3>기억의 카드 짝맞추기</h3>
+          <span class="game-tag">MEMORY MATCH</span>
+        </header>
+        <div class="memory-status">
+          <div>남은 시간: <span id="memoryTimer">60</span>s</div>
+          <div>찾은 쌍: <span id="memoryPairs">0</span>/8</div>
+        </div>
+        <div class="memory-grid" id="memoryGrid" aria-live="polite"></div>
+        <div class="memory-actions">
+          <button id="startMemoryBtn" class="btn-primary">게임 시작</button>
+          <button id="resetMemoryBtn" class="btn-outline">다시 섞기</button>
+        </div>
+        <p id="memoryMessage" class="game-message">
+          제한 시간 안에 모든 카드를 맞추면 달란트를 받을 수 있어요!
+        </p>
+      </article>
+    </section>
+
+    <!-- Page: 내 프로필 -->
+    <section class="page hidden" data-page="profile">
+      <header class="page-header">
+        <h1>내 프로필</h1>
+        <p class="page-desc">나의 활동과 성취를 확인해보세요</p>
+      </header>
+
+      <article class="profile-card">
+        <div class="profile-header">
+          <div class="profile-avatar" id="profileAvatar">👤</div>
+          <div class="profile-info">
+            <h2 id="userName">게스트</h2>
+            <p class="profile-level">레벨 <span id="userLevel">1</span></p>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-item">
+            <div class="stat-icon">📅</div>
+            <div class="stat-value" id="consecutiveDays">0</div>
+            <div class="stat-label">연속 출석일</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-icon">📿</div>
+            <div class="stat-value" id="totalCards">0</div>
+            <div class="stat-label">받은 카드</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-icon">💎</div>
+            <div class="stat-value" id="totalTalents">0</div>
+            <div class="stat-label">총 달란트</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-icon">🏆</div>
+            <div class="stat-value" id="totalBadges">0</div>
+            <div class="stat-label">획득 배지</div>
+          </div>
+        </div>
+
+        <div class="achievements-section">
+          <h3>성취 배지</h3>
+          <div class="badges-grid" id="badgesGrid">
+            <!-- 배지들이 동적으로 추가됨 -->
+          </div>
+        </div>
+
+        <div class="collection-section">
+          <h3>카드 컬렉션</h3>
+          <div class="collection-stats">
+            <p>지금까지 <strong id="collectionCount">0</strong>장의 카드를 받았어요!</p>
+            <button id="viewCollectionBtn" class="btn-primary">컬렉션 보기</button>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Page: 달란트 교환소 -->
+    <section class="page hidden" data-page="shop">
+      <header class="page-header">
+        <h1>달란트 교환소</h1>
+        <p class="page-desc">모은 달란트로 특별한 아이템을 구매해보세요!</p>
+      </header>
+
+      <div class="shop-balance">
+        <div class="balance-card">
+          <span class="balance-label">보유 달란트</span>
+          <strong class="balance-amount" id="shopBalance">0</strong>
+        </div>
+      </div>
+
+      <article class="shop-container">
+        <!-- 통합 아이템 리스트 (상단으로 이동) -->
+        <div class="shop-list-container">
+          <div class="shop-items-list" id="shopItemsList">
+            <!-- 동적으로 생성됨 -->
+          </div>
+        </div>
+
+        <!-- 네이버페이 교환 섹션 -->
+        <div class="exchange-section">
+          <div class="exchange-header">
+            <h3 class="exchange-title">💰 달란트 → 네이버페이 교환</h3>
+            <span class="exchange-badge">NEW</span>
+          </div>
+          <div class="exchange-list-container">
+            <div class="exchange-list" id="naverPayExchangeList">
+              <!-- 동적으로 생성됨 -->
+            </div>
+          </div>
+        </div>
+
+        <!-- 구매 내역 -->
+        <div class="shop-category">
+          <h3 class="category-title">📦 내 구매 내역</h3>
+          <div class="purchased-items" id="purchasedItems">
+            <p class="empty-message">아직 구매한 아이템이 없어요.</p>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Page: 마음 기록장 -->
+    <section class="page hidden" data-page="journal">
+      <header class="page-header">
+        <h1>마음 기록장</h1>
+        <p class="page-desc">오늘의 마음을 간단히 적어보세요</p>
+      </header>
+
+      <div class="journal-entry">
+        <textarea
+          id="journalText"
+          class="journal-textarea"
+          rows="8"
+          placeholder="오늘 하루는 어땠나요?&#10;간단히 적어보세요..."
+        ></textarea>
+        <button id="saveJournalBtn" class="btn-primary">기록 저장하기</button>
+      </div>
+
+      <div class="journal-list" id="journalList">
+        <p class="journal-empty">아직 기록이 없어요. 첫 번째 기록을 남겨보세요!</p>
+      </div>
+    </section>
+
+    <!-- About / 확장 설명 -->
+    <section class="about-section hidden">
+      <h2>왜 이 서비스를 만들었나요?</h2>
+      <p>
+        바쁜 하루를 보내고 나면, 길고 무거운 글보다
+        지금 마음에 딱 맞는 한 문장, 한 곡의 찬양, 한 줄의 기도가
+        더 크게 다가올 때가 있어요.
+        <br /><br />
+        『오늘의 마음카드』는 그런 순간을 위해 만들어졌어요.
+        침대에 누워 잠들기 전 3분 동안,
+        오늘의 마음을 조용히 돌아볼 수 있는
+        작은 카드를 건네고 싶었어요.
+      </p>
+
+      <h3>이 서비스는 이렇게 확장될 수 있어요</h3>
+      <ul>
+        <li>직장인/수험생/엄마/유학생 등 테마별 30일 마음카드 디지털 세트</li>
+        <li>매일 뽑은 카드를 모아 보는 ‘마음 저널’ 프리미엄 기능</li>
+        <li>교회·단체용 맞춤형 마음카드 페이지 (청년부/수련회/소그룹용)</li>
+      </ul>
+
+      <p class="disclaimer">
+        이 카드는 전문적인 상담이나 치료를 대신하지 않아요.<br />
+        마음이 너무 힘들다면, 믿을 만한 사람이나 전문가와 꼭 상의해 주세요.
+      </p>
+    </section>
+  </main>
+
+  <!-- UPDATED: 카드 모달 & 포토카드 -->
+  <div id="cardModalBackdrop" class="modal-backdrop hidden"></div>
+  <div
+    id="cardModal"
+    class="card-modal hidden"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="story-title"
+  >
+    <button class="modal-close" id="cardModalClose" aria-label="카드 닫기">
+      &times;
+    </button>
+    <div class="modal-stage">
+      <div class="book-opening" id="bookOpening" aria-hidden="true">
+        <span class="book-cover book-left"></span>
+        <span class="book-cover book-right"></span>
+        <span class="book-page page-1"></span>
+        <span class="book-page page-2"></span>
+        <span class="book-page page-3"></span>
+      </div>
+
+      <div class="modal-celebration hidden" id="modalCelebration" aria-hidden="true"></div>
+
+      <div class="photocard-wrapper hidden" id="photocardWrapper">
+        <div class="photocard" id="photocard">
+          <div class="photo-face photo-front" id="photocardFront"></div>
+          <div class="photo-face photo-back" id="photocardBack"></div>
+        </div>
+        <div class="photocard-actions">
+          <button id="flipCardBtn" class="btn-outline">카드 뒤집기</button>
+          <button id="printPhotoCardBtn" class="btn-primary">인쇄하기</button>
+        </div>
+        <div class="photocard-share">
+          <button id="songLinkBtn" class="btn-primary ghost">찬양 바로 듣기</button>
+          <button id="shareCardBtn" class="btn-outline">카드 공유하기</button>
+          <button id="copyBlessingBtn" class="btn-outline">위로문 복사</button>
+        </div>
+      </div>
+      <iframe
+        id="songAudioFrame"
+        title="찬양 자동 재생"
+        class="audio-frame hidden"
+        allow="autoplay"
+      ></iframe>
+    </div>
+  </div>
+
+  <!-- UPDATED: QR 생성 라이브러리 -->
+  <script src="https://cdn.jsdelivr.net/npm/qrious@4.0.2/dist/qrious.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
